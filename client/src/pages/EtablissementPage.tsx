@@ -6,7 +6,7 @@ import { Alert } from "../common/ui/Alert";
 import { AgentShell } from "../common/ui/AgentShell";
 import { Button } from "../common/ui/Button";
 import { Reveal } from "../common/ui/Reveal";
-import { useAuth } from "../features/auth/AuthContext";
+import { useAuth } from "../features/auth/useAuth";
 import BaTab from "../features/ba/BaTab";
 import CaTab from "../features/ca/CaTab";
 import { getEtablissement, type EtablissementDetail } from "../features/etablissements/etablissements.api";

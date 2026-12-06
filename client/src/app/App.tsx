@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "../features/auth/AuthContext";
-import { GuestOnly, RequirePwdChange, RequireRole, homeOf } from "../features/auth/guards";
+import { useAuth } from "../features/auth/useAuth";
+import { GuestOnly, RequirePwdChange, RequireRole } from "../features/auth/guards";
+import { homeOf } from "../features/auth/home";
 import LoginPage from "../features/auth/LoginPage";
 import ChangePasswordPage from "../features/auth/ChangePasswordPage";
 import AdminPage from "../pages/AdminPage";

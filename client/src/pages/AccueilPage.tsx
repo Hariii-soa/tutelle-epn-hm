@@ -1,7 +1,7 @@
 import { Check, User } from "lucide-react";
 import { AgentShell } from "../common/ui/AgentShell";
 import { Reveal } from "../common/ui/Reveal";
-import { useAuth } from "../features/auth/AuthContext";
+import { useAuth } from "../features/auth/useAuth";
 
 const POINTS = ["Suivi des dépenses", "Contrôle des recettes", "Synthèses annuelles"];
 
