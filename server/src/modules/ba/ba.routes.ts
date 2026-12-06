@@ -13,7 +13,19 @@ import {
   type EquilibreQuery,
   type ArchivesQuery,
 } from "./ba.schemas.js";
-import { addLigne, archive, consulter, listArchives, modifier, ouvrir, removeLigne, equilibre, majEntete } from "./ba.service.js";
+import {
+  addLigne,
+  archive,
+  consulter,
+  listArchives,
+  modifier,
+  ouvrir,
+  removeLigne,
+  equilibre,
+  majEntete,
+  reouvrir,
+  lirePdf,
+} from "./ba.service.js";
 
 const r = Router();
 r.use(requireAuth(), requireAgent);
@@ -22,16 +34,22 @@ r.post("/ouvrir", validate(ouvrirBaSchema), async (req, res) => {
   res.json(await ouvrir(req, req.body));
 });
 
-r.get("/archives", validate(archivesQuerySchema, "query"), async (req, res) => {
-  res.json(await listArchives(req.query as unknown as ArchivesQuery));
+// Express 5 : req.query est en lecture seule → validate() dépose le résultat parsé (exercice: number) dans res.locals.query
+r.get("/archives", validate(archivesQuerySchema, "query"), async (_req, res) => {
+  res.json(await listArchives(res.locals.query as ArchivesQuery));
 });
 
-r.get("/equilibre", validate(equilibreQuerySchema, "query"), async (req, res) => {
-  res.json(await equilibre(req.query as unknown as EquilibreQuery));
+r.get("/equilibre", validate(equilibreQuerySchema, "query"), async (_req, res) => {
+  res.json(await equilibre(res.locals.query as EquilibreQuery));
 });
 
 r.get("/:id", validate(idParams, "params"), async (req, res) => {
   res.json(await consulter(req.params.id as string));
+});
+
+r.get("/:id/pdf", validate(idParams, "params"), async (req, res) => {
+  const { buf, filename } = await lirePdf(req, req.params.id as string);
+  res.type("application/pdf").set("Content-Disposition", `attachment; filename="${filename}"`).send(buf);
 });
 
 r.post("/:id/lignes", validate(idParams, "params"), validate(addLigneBaSchema), async (req, res) => {
@@ -48,6 +66,10 @@ r.delete("/:id/lignes/:ligneId", validate(ligneParams, "params"), async (req, re
 
 r.post("/:id/archive", validate(idParams, "params"), async (req, res) => {
   res.json(await archive(req, req.params.id as string));
+});
+
+r.post("/:id/reouvrir", validate(idParams, "params"), async (req, res) => {
+  res.json(await reouvrir(req, req.params.id as string));
 });
 
 r.patch("/:id/entete", validate(idParams, "params"), validate(enteteBaSchema), async (req, res) => {
