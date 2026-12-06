@@ -7,6 +7,18 @@
   --color-brand-900: #00381c;
   --color-brand-50: #eef6f1;
   --color-brand-100: #dcebe2;
+
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-float: float 9s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
 }
 
 @utility bg-grid {
@@ -33,4 +45,119 @@ html {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+@theme {
+  --animate-bg-in: bg-in 1.6s ease-out both;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  --animate-logo-left: logo-left 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-logo-right: logo-right 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-card-in: card-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-alert-in: alert-in 0.4s ease-out both;
+  --animate-account-disabled: alert-in 0.4s ease-out both, shake 0.6s 0.4s both;
+}
+
+@keyframes bg-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes logo-left {
+  from { opacity: 0; transform: translate(-48px, -14px) scale(0.9); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes logo-right {
+  from { opacity: 0; transform: translate(48px, -14px) scale(0.9); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(44px) scale(0.93); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes alert-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-8px); }
+  30%      { transform: translateX(7px); }
+  45%      { transform: translateX(-6px); }
+  60%      { transform: translateX(5px); }
+  75%      { transform: translateX(-3px); }
+  90%      { transform: translateX(2px); }
+}
+
+/* Grain pour l'effet mat */
+@utility bg-noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Accessibilité : pas d'animation si l'utilisateur l'a désactivée (l'état final reste affiché) */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@theme {
+  --animate-enter-left: enter-left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-enter-right: enter-right 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-enter-up: enter-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* éclair du bouton « Créer le compte » : traversée ~0,6 s puis pause, cycle de 1 s */
+  --animate-shine: shine 1s ease-in-out infinite;
+
+  @keyframes enter-left {
+    from { opacity: 0; transform: translateX(-140px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes enter-right {
+    from { opacity: 0; transform: translateX(140px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes enter-up {
+    from { opacity: 0; transform: translateY(70px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* propriété « translate » (et non transform) pour ne pas écraser le skew de l'éclair */
+  @keyframes shine {
+    0%        { translate: -120% 0; }
+    60%, 100% { translate: 420% 0; }
+  }
+}
+
+@utility bulge {
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, background-color .2s, color .2s;
+  &:hover, &[data-active="true"] {
+    position: relative;
+    z-index: 1;
+    transform: scale(1.02) translateY(-1px);
+    box-shadow: 0 10px 22px -8px rgb(0 122 61 / .4);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover, &[data-active="true"] { transform: none; }
+  }
+}
+
+@utility bulge-row {
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), filter .2s, background-color .2s;
+  &:hover {
+    position: relative;
+    z-index: 1;
+    transform: scale(1.012);
+    filter: drop-shadow(0 8px 10px rgb(0 122 61 / .22));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover { transform: none; }
+  }
 }

@@ -1,10 +1,13 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "../features/auth/AuthContext";
-import { GuestOnly, RequirePwdChange, RequireRole, homeOf } from "../features/auth/guards";
+import { useAuth } from "../features/auth/useAuth";
+import { GuestOnly, RequirePwdChange, RequireRole } from "../features/auth/guards";
+import { homeOf } from "../features/auth/home";
 import LoginPage from "../features/auth/LoginPage";
 import ChangePasswordPage from "../features/auth/ChangePasswordPage";
 import AdminPage from "../pages/AdminPage";
 import AccueilPage from "../pages/AccueilPage";
+import DashboardPage from "../pages/DashboardPage";
+import EtablissementPage from "../pages/EtablissementPage";
 
 function Root() {
   const { user } = useAuth();
@@ -26,8 +29,11 @@ export default function App() {
       </Route>
       <Route element={<RequireRole role="AGENT" />}>
         <Route path="/accueil" element={<AccueilPage />} />
+        <Route path="/tableau-de-bord" element={<DashboardPage />} />
+        <Route path="/etablissements/:id" element={<EtablissementPage />} />
       </Route>
       <Route path="*" element={<Root />} />
     </Routes>
+    
   );
 }

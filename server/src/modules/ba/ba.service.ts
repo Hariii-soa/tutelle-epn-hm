@@ -206,7 +206,7 @@ export async function listArchives({ etablissementId, exercice }: ArchivesQuery)
   const etab = await getEtablissement(etablissementId);
   const docs = await prisma.document.findMany({
     where: { type: "BA", statut: "ARCHIVE", etablissementId, ...(exercice && { exercice }) },
-    orderBy: [{ exercice: "desc" }, { archivedAt: "desc" }],
+    orderBy: { archivedAt: "desc" },
     select: { id: true, exercice: true, rubrique: true, archivedAt: true },
   });
   return {

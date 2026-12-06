@@ -21,7 +21,7 @@ export const audit = (req: Request, action: AuditAction, d: AuditData = {}) =>
       entite: d.entite,
       entiteId: d.entiteId,
       details: d.details,
-      ip: req.ip,
+      ip: req.ip?.replace(/^::ffff:/, ""),
       userAgent: req.get("user-agent")?.slice(0, 255),
     },
   });

@@ -6,8 +6,8 @@ import { ApiError } from "../../common/api";
 import { Alert } from "../../common/ui/Alert";
 import { Button } from "../../common/ui/Button";
 import { Field } from "../../common/ui/Field";
-import { useAuth } from "./AuthContext";
-import { homeOf } from "./guards";
+import { useAuth } from "./useAuth";
+import { homeOf } from "./home";
 
 export default function ChangePasswordPage() {
   const { changePassword, logout } = useAuth();

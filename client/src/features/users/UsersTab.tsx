@@ -4,8 +4,9 @@ import { ApiError } from "../../common/api";
 import type { User } from "../../common/types";
 import { Alert } from "../../common/ui/Alert";
 import { Button } from "../../common/ui/Button";
-import { Field } from "../../common/ui/Field";
 import { ConfirmDialog } from "../../common/ui/ConfirmDialog";
+import { Enter } from "../../common/ui/Enter";
+import { Field } from "../../common/ui/Field";
 import { Modal } from "../../common/ui/Modal";
 import { createUser, listUsers, resetPassword, setStatut, type NewUser } from "./users.api";
 
@@ -25,6 +26,8 @@ const LABELS: Record<keyof NewUser, string> = {
   confirmation: "Confirmation du mot de passe",
 };
 
+const TH = "px-4 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-600";
+
 type Dialog = { kind: "statut" | "reset"; user: User } | null;
 type CreateStep = "missing" | "confirm" | null;
 
@@ -40,7 +43,7 @@ export default function UsersTab({ onChange }: { onChange: () => void }) {
   const [step, setStep] = useState<CreateStep>(null);
   const [missing, setMissing] = useState<string[]>([]);
 
-    // setState uniquement dans les callbacks asynchrones
+  // setState uniquement dans les callbacks asynchrones
   const load = useCallback(() => {
     listUsers()
       .then((u) => {
@@ -97,112 +100,130 @@ export default function UsersTab({ onChange }: { onChange: () => void }) {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3.3fr)]">
-      {/* Formulaire */}
-      <section className="rounded-3xl border border-brand/10 bg-white p-7 shadow-sm">
-        <p className="eyebrow">Nouveau compte</p>
-        <h2 className="mt-3 text-2xl font-medium tracking-tight">Ajouter un utilisateur</h2>
-        <p className="mt-2 text-sm text-neutral-500">Renseignez les informations qui permettront à l'employé de se connecter.</p>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3.3fr)]">
+      {/* Formulaire : arrive du bas */}
+      <Enter from="up" delay={300}>
+        <section className="rounded-4xl border border-brand/10 bg-white p-9 shadow-sm">
+          <p className="eyebrow text-[13px]!">Nouveau compte</p>
+          <h2 className="mt-3 text-3xl font-medium tracking-tight">Ajouter un utilisateur</h2>
+          <p className="mt-3 text-base text-neutral-500">Renseignez les informations qui permettront à l'employé de se connecter.</p>
 
-        <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
-          {banner && <Alert kind="error">{banner}</Alert>}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Nom" icon={UserIcon} placeholder="Nom" value={form.nom} onChange={set("nom")} error={errors.nom} />
-            <Field label="Prénoms" icon={UserIcon} placeholder="Prénoms" value={form.prenoms} onChange={set("prenoms")} error={errors.prenoms} />
-          </div>
-          <Field label="Matricule" icon={BadgeCheck} placeholder="Matricule" value={form.matricule} onChange={set("matricule")} hint="3 à 20 caractères alphanumériques" error={errors.matricule} />
-          <Field label="Adresse e-mail" type="email" icon={AtSign} placeholder="nom@gmail.com" value={form.email} onChange={set("email")} autoComplete="off" error={errors.email} />
-          <Field
-            label="Mot de passe provisoire"
-            type="password"
-            icon={Lock}
-            placeholder="8 caractères minimum"
-            value={form.password}
-            onChange={set("password")}
-            autoComplete="new-password"
-            error={errors.password}
-            action={
-              <button
-                type="button"
-                onClick={() => {
-                  const p = generate();
-                  setForm({ ...form, password: p, confirmation: p });
-                }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-              >
-                <RefreshCw className="size-3" /> Générer
-              </button>
-            }
-          />
-          <Field label="Confirmation" type="password" icon={KeyRound} placeholder="Confirmez le mot de passe" value={form.confirmation} onChange={set("confirmation")} autoComplete="new-password" error={errors.confirmation} />
-          <Button type="submit" className="w-full">
-            <UserPlus className="size-4" /> Créer le compte
-          </Button>
-        </form>
-      </section>
+          <form onSubmit={onSubmit} noValidate className="mt-7 space-y-5">
+            {banner && <Alert kind="error" large>{banner}</Alert>}
+            <div className="grid grid-cols-2 gap-4">
+              <Field scale="lg" label="Nom" icon={UserIcon} placeholder="Nom" value={form.nom} onChange={set("nom")} error={errors.nom} />
+              <Field scale="lg" label="Prénoms" icon={UserIcon} placeholder="Prénoms" value={form.prenoms} onChange={set("prenoms")} error={errors.prenoms} />
+            </div>
+            <Field scale="lg" label="Matricule" icon={BadgeCheck} placeholder="Matricule" value={form.matricule} onChange={set("matricule")} hint="3 à 20 caractères alphanumériques" error={errors.matricule} />
+            <Field scale="lg" label="Adresse e-mail" type="email" icon={AtSign} placeholder="nom@gmail.com" value={form.email} onChange={set("email")} autoComplete="off" error={errors.email} />
+            <Field
+              scale="lg"
+              label="Mot de passe provisoire"
+              type="password"
+              icon={Lock}
+              placeholder="8 caractères minimum"
+              value={form.password}
+              onChange={set("password")}
+              autoComplete="new-password"
+              error={errors.password}
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = generate();
+                    setForm({ ...form, password: p, confirmation: p });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+                >
+                  <RefreshCw className="size-3.5" /> Générer
+                </button>
+              }
+            />
+            <Field scale="lg" label="Confirmation" type="password" icon={KeyRound} placeholder="Confirmez le mot de passe" value={form.confirmation} onChange={set("confirmation")} autoComplete="new-password" error={errors.confirmation} />
 
-      {/* Répertoire */}
-      <section className="rounded-3xl border border-brand/10 bg-white p-7 shadow-sm">
-        <p className="eyebrow">Répertoire</p>
-        <h2 className="mt-3 text-2xl font-medium tracking-tight">Utilisateurs créés</h2>
-        <p className="mt-2 text-sm text-neutral-500" aria-live="polite">
-          {users ? `${users.length} compte${users.length > 1 ? "s" : ""} enregistré${users.length > 1 ? "s" : ""}` : "Chargement…"}
-        </p>
+            {/* Bouton : hover (relief) + éclair qui traverse toutes les secondes */}
+            <Button
+              type="submit"
+              className="group relative h-14 w-full overflow-hidden text-base hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand/40 active:translate-y-0"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 animate-shine bg-linear-to-r from-transparent via-white/70 to-transparent motion-reduce:hidden"
+              />
+              <UserPlus className="relative size-5 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+              <span className="relative">Créer le compte</span>
+            </Button>
+          </form>
+        </section>
+      </Enter>
 
-        {notice && <div className="mt-4"><Alert kind="success">{notice}</Alert></div>}
-        {loadError && (
-          <div className="mt-4 space-y-2">
-            <Alert kind="error">{loadError}</Alert>
-            <Button variant="outline" onClick={() => { setLoadError(null); load(); }}>Réessayer</Button>
-          </div>
-        )}
+      {/* Répertoire : arrive du bas, juste après le formulaire */}
+      <Enter from="up" delay={450}>
+        <section className="rounded-4xl border border-brand/10 bg-white p-9 shadow-sm">
+          <p className="eyebrow text-[13px]!">Répertoire</p>
+          <h2 className="mt-3 text-3xl font-medium tracking-tight">Utilisateurs créés</h2>
+          <p className="mt-3 text-base text-neutral-500" aria-live="polite">
+            {users ? `${users.length} compte${users.length > 1 ? "s" : ""} enregistré${users.length > 1 ? "s" : ""}` : "Chargement…"}
+          </p>
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="bg-brand-50 text-[11px] uppercase tracking-[0.12em] text-neutral-600">
-                <th className="rounded-l-lg px-3 py-3 font-semibold">Utilisateur</th>
-                <th className="px-3 py-3 font-semibold">Matricule</th>
-                <th className="px-3 py-3 font-semibold">Statut</th>
-                <th className="rounded-r-lg px-3 py-3 font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100">
-              {!users && !loadError && (
-                <tr><td colSpan={4} className="py-10 text-center"><Loader2 className="mx-auto size-5 animate-spin text-brand" /></td></tr>
-              )}
-              {users?.length === 0 && (
-                <tr><td colSpan={4} className="py-10 text-center text-neutral-500">Aucun utilisateur créé.</td></tr>
-              )}
-              {users?.map((u) => (
-                <tr key={u.id} className="hover:bg-brand-50/50">
-                  <td className="px-3 py-3">
-                    <div className="font-medium">{u.prenoms} {u.nom}</div>
-                    <div className="text-xs text-neutral-500">{u.email}</div>
-                  </td>
-                  <td className="px-3 py-3 font-mono text-[13px]">{u.matricule}</td>
-                  <td className="px-3 py-3">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${u.statut === "ACTIF" ? "bg-brand-100 text-brand-700" : "bg-neutral-100 text-neutral-600"}`}>
-                      <span className={`size-1.5 rounded-full ${u.statut === "ACTIF" ? "bg-brand" : "bg-neutral-400"}`} />
-                      {u.statut === "ACTIF" ? "Actif" : "Inactif"}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="flex flex-wrap gap-2">
-                      <Button variant="outline" className="h-8 px-3 text-xs" onClick={() => setDialog({ kind: "statut", user: u })}>
-                        {u.statut === "ACTIF" ? "Désactiver" : "Activer"}
-                      </Button>
-                      <Button variant="ghost" className="h-8 px-3 text-xs" onClick={() => setDialog({ kind: "reset", user: u })}>
-                        Réinitialiser
-                      </Button>
-                    </div>
-                  </td>
+          {notice && <div className="mt-5"><Alert kind="success" large>{notice}</Alert></div>}
+          {loadError && (
+            <div className="mt-5 space-y-3">
+              <Alert kind="error" large>{loadError}</Alert>
+              <Button variant="outline" onClick={() => { setLoadError(null); load(); }}>Réessayer</Button>
+            </div>
+          )}
+
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-160 text-left">
+              <thead>
+                <tr className="bg-brand-50">
+                  <th scope="col" className={`${TH} rounded-l-xl`}>Utilisateur</th>
+                  <th scope="col" className={TH}>Matricule</th>
+                  <th scope="col" className={TH}>Statut</th>
+                  <th scope="col" className={`${TH} rounded-r-xl`}>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-neutral-200/80">
+                {!users && !loadError && (
+                  <tr><td colSpan={4} className="py-12 text-center"><Loader2 className="mx-auto size-6 animate-spin text-brand" /></td></tr>
+                )}
+                {users?.length === 0 && (
+                  <tr><td colSpan={4} className="py-12 text-center text-base text-neutral-500">Aucun utilisateur créé.</td></tr>
+                )}
+                {users?.map((u) => (
+                  <tr key={u.id} className="group bulge-row hover:bg-brand-50">
+                    {/* Barre d'accentuation + glissement du nom au survol de la ligne */}
+                    <td className="relative px-4 py-5 before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-brand before:opacity-0 before:transition-opacity group-hover:before:opacity-100">
+                      <p className="text-xl font-medium text-neutral-900 transition duration-200 group-hover:translate-x-1.5 group-hover:text-brand">
+                        {u.prenoms} {u.nom}
+                      </p>
+                      <p className="mt-1.5 text-sm text-neutral-500">{u.email}</p>
+                    </td>
+                    <td className="px-4 py-5 font-mono text-[17px]">{u.matricule}</td>
+                    <td className="px-4 py-5">
+                      <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${u.statut === "ACTIF" ? "bg-brand-100 text-brand-700" : "bg-neutral-100 text-neutral-600"}`}>
+                        <span className={`size-2 rounded-full ${u.statut === "ACTIF" ? "bg-brand" : "bg-neutral-400"}`} />
+                        {u.statut === "ACTIF" ? "Actif" : "Inactif"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-5">
+                      <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" className="h-10 px-4" onClick={() => setDialog({ kind: "statut", user: u })}>
+                          {u.statut === "ACTIF" ? "Désactiver" : "Activer"}
+                        </Button>
+                        <Button variant="ghost" className="h-10 px-4" onClick={() => setDialog({ kind: "reset", user: u })}>
+                          Réinitialiser
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </Enter>
 
       {step === "missing" && (
         <ConfirmDialog

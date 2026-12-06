@@ -3,7 +3,8 @@ import { prisma } from "../../common/db/prisma.js";
 import { HttpError } from "../../common/http/errors.js";
 import { audit } from "../audit/audit.service.js";
 import { getEtablissement } from "../etablissements/etablissements.service.js";
-import { sectionOf } from "./ca.rules.js";
+import type { Section } from "../../generated/prisma/client.js";
+import { titre } from "./ca.rules.js";
 import { buildEtat, type LigneView } from "./ca.etat.js";
 import { renderEtatSynthese } from "./ca.pdf.js";
 import type { ArchivesQuery, LigneInput } from "./ca.schemas.js";
@@ -53,17 +54,20 @@ async function load(id: string) {
 
 async function view(id: string) {
   const { d, lignes } = await load(id);
+  const section = d.rubrique as Section;
   return {
     document: {
       id: d.id,
       exercice: d.exercice,
       exerciceN1: d.exercice - 1,
+      section,
+      titre: titre(section, d.exercice),
       statut: d.statut,
       archivedAt: d.archivedAt,
       updatedAt: d.updatedAt,
     },
     etablissement: { id: d.etablissement.id, code: d.etablissement.code, nom: d.etablissement.nom },
-    etat: buildEtat(lignes),
+    etat: buildEtat(lignes).find((s) => s.section === section)!,
     nbLignes: lignes.length,
     maxLignes: MAX_LIGNES,
   };
@@ -73,13 +77,13 @@ const touch = (id: string, userId: string) =>
   prisma.document.update({ where: { id }, data: { updatedById: userId }, select: { id: true } });
 
 // UC01 : ouvre (ou crée) le CA d'un EPN pour un exercice
-export async function ouvrir(req: Request, { etablissementId, exercice }: { etablissementId: string; exercice: number }) {
+export async function ouvrir(req: Request, { etablissementId, exercice, section }: { etablissementId: string; exercice: number; section: Section }) {
   await getEtablissement(etablissementId);
   const uid = req.user!.id;
   const d = await prisma.document.upsert({
-    where: { etablissementId_exercice_type_rubrique: { etablissementId, exercice, type: "CA", rubrique: "GLOBAL" } },
+    where: { etablissementId_exercice_type_rubrique: { etablissementId, exercice, type: "CA", rubrique: section } },
     update: {},
-    create: { etablissementId, exercice, type: "CA", createdById: uid, updatedById: uid },
+    create: { etablissementId, exercice, type: "CA", rubrique: section, createdById: uid, updatedById: uid },
   });
   return view(d.id);
 }
@@ -92,14 +96,13 @@ export async function addLignes(req: Request, id: string, lignes: LigneInput[]) 
   const ids = [...new Set(lignes.map((l) => l.compteId))];
   const comptes = await prisma.planCompte.findMany({
     where: { id: { in: ids }, plan: doc.etablissement.plan, niveau: { gte: 2 } },
-    select: { id: true, numero: true },
+    select: { id: true },
   });
   if (comptes.length !== ids.length)
     throw new HttpError(400, "Données invalides", "VALIDATION", {
       compteId: "Compte invalide pour cet établissement",
     });
-  const numero = new Map(comptes.map((c) => [c.id, c.numero]));
-
+  
   const count = await prisma.ligneCA.count({ where: { documentId: id } });
   if (count + lignes.length > MAX_LIGNES)
     throw new HttpError(422, `Limite de ${MAX_LIGNES} lignes atteinte`, "LIMIT_REACHED");
@@ -109,7 +112,7 @@ export async function addLignes(req: Request, id: string, lignes: LigneInput[]) 
       data: lignes.map((l) => ({
         documentId: id,
         nature: l.nature,
-        section: sectionOf(numero.get(l.compteId)!),
+        section: doc.rubrique as Section,
         compteId: l.compteId,
         creditsOuvertsN1: BigInt(l.creditsOuvertsN1),
         realisation: BigInt(l.realisation),
@@ -155,15 +158,16 @@ export async function listArchives({ etablissementId, exercice }: ArchivesQuery)
   const etab = await getEtablissement(etablissementId);
   const docs = await prisma.document.findMany({
     where: { type: "CA", archivedAt: { not: null }, etablissementId, ...(exercice && { exercice }) },
-    orderBy: { exercice: "desc" },
-    select: { id: true, exercice: true, statut: true, archivedAt: true },
+    orderBy: { archivedAt: "desc" },
+    select: { id: true, exercice: true, rubrique: true, statut: true, archivedAt: true },
   });
   return {
     etablissement: { id: etab.id, code: etab.code, nom: etab.nom },
     archives: docs.map((d) => ({
       id: d.id,
       exercice: d.exercice,
-      titre: `Compte administratif — Exercice ${d.exercice}`,
+      section: d.rubrique as Section,
+      titre: titre(d.rubrique as Section, d.exercice),
       statut: d.statut, // ARCHIVE → « Archivé », VALIDE → « Validé »
       archivedAt: d.archivedAt, // « Enregistré le »
     })),
@@ -182,8 +186,8 @@ export async function pdf(req: Request, id: string, op: "pdf" | "impression") {
     etablissement: d.etablissement.nom,
     exercice: d.exercice,
     archivedAt: d.archivedAt,
-    sections: buildEtat(lignes),
+    sections: buildEtat(lignes).filter((s) => s.section === d.rubrique),
   });
   await audit(req, "DOC_PRINT", { entite: "Document", entiteId: id, details: { type: "CA", op } });
-  return { buffer, filename: `compte-administratif-${d.etablissement.code}-${d.exercice}.pdf` };
+  return { buffer, filename: `compte-administratif-${d.etablissement.code}-${d.exercice}-${d.rubrique.toLowerCase()}.pdf` };
 }

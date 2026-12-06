@@ -1,10 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import type { Role, User } from "../../common/types";
-import { useAuth } from "./AuthContext";
-
-export const homeOf = (u: User) =>
-  u.mustChangePwd ? "/changer-mot-de-passe" : u.role === "ADMIN" ? "/admin" : "/accueil";
+import type { Role } from "../../common/types";
+import { homeOf } from "./home";
+import { useAuth } from "./useAuth";
 
 const Splash = () => (
   <div className="grid min-h-screen place-items-center bg-grid" role="status" aria-label="Chargement">

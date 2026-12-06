@@ -1,19 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AUTH_EXPIRED, api } from "../../common/api";
 import type { User } from "../../common/types";
-
-type Credentials = { identifiant: string; password: string; remember: boolean };
-type PwdChange = { currentPassword: string; newPassword: string; confirmation: string };
-
-type AuthState = {
-  user: User | null;
-  loading: boolean;
-  login: (c: Credentials) => Promise<User>;
-  logout: () => Promise<void>;
-  changePassword: (p: PwdChange) => Promise<User>;
-};
-
-const Ctx = createContext<AuthState | null>(null);
+import { AuthCtx, type Credentials, type PwdChange } from "./useAuth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -50,11 +38,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({ user, loading, login, logout, changePassword }),
     [user, loading, login, logout, changePassword],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
-
-export function useAuth() {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useAuth hors AuthProvider");
-  return c;
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
