@@ -9,6 +9,7 @@ const montant = z
   .min(0, "Montant positif requis")
   .max(MAX_MONTANT, "Montant trop élevé");
 
+export const SECTIONS = ["FONCTIONNEMENT", "INVESTISSEMENT"] as const;
 export const ouvrirSchema = z.object({
   etablissementId: z.uuid(),
   exercice: z
@@ -16,6 +17,7 @@ export const ouvrirSchema = z.object({
     .int("Année invalide")
     .min(2000, "Année invalide")
     .refine((y) => y <= currentYearMg(), "L'exercice ne peut pas être dans le futur"),
+    section: z.enum(SECTIONS, "Section requise"),
 });
 
 const ligneSchema = z.object({

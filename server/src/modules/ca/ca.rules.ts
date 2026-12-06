@@ -1,8 +1,4 @@
 import type { Section } from "../../generated/prisma/client.js";
 
-// PROVISOIRE, en attente des règles de calcul :
-// classes 6 et 7 = fonctionnement, autres classes = investissement.
-export const sectionOf = (numero: number): Section => {
-  const classe = String(numero)[0];
-  return classe === "6" || classe === "7" ? "FONCTIONNEMENT" : "INVESTISSEMENT";
-};
+export const SECTION_LABEL: Record<Section, string> = { FONCTIONNEMENT: "Fonctionnement", INVESTISSEMENT: "Investissement" };
+export const titre = (s: Section, exercice: number) => `Compte administratif — ${SECTION_LABEL[s]} — Exercice ${exercice}`;
