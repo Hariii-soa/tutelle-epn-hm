@@ -5,6 +5,8 @@ import LoginPage from "../features/auth/LoginPage";
 import ChangePasswordPage from "../features/auth/ChangePasswordPage";
 import AdminPage from "../pages/AdminPage";
 import AccueilPage from "../pages/AccueilPage";
+import DashboardPage from "../pages/DashboardPage";
+import EtablissementPage from "../pages/EtablissementPage";
 
 function Root() {
   const { user } = useAuth();
@@ -26,8 +28,11 @@ export default function App() {
       </Route>
       <Route element={<RequireRole role="AGENT" />}>
         <Route path="/accueil" element={<AccueilPage />} />
+        <Route path="/tableau-de-bord" element={<DashboardPage />} />
+        <Route path="/etablissements/:id" element={<EtablissementPage />} />
       </Route>
       <Route path="*" element={<Root />} />
     </Routes>
+    
   );
 }

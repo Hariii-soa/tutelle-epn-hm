@@ -5,8 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
-    // cookie de session posé sur path=/api, sameSite=strict : on reste same-origin via le proxy
-    proxy: { "/api": "http://localhost:4000" },
-  },
+  port: 5173,
+  host: true, // pour tester depuis une autre machine du LAN
+  proxy: { "/api": { target: "http://localhost:4000", xfwd: true } },
+},
 });
+
