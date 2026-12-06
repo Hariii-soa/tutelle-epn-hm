@@ -3,6 +3,10 @@ import { currentYearMg } from "../../common/time.js";
 
 const DOCS_PAR_EPN = 2; // BA + CA
 
+// Un document n'est « terminé » que lorsque toutes ses sections sont archivées
+const SECTIONS_BA = 4; // recette / dépense × fonctionnement / investissement
+const SECTIONS_CA = 2; // fonctionnement + investissement
+
 export async function getDashboard() {
   const exercice = currentYearMg();
   const [etabs, docs] = await Promise.all([
@@ -19,8 +23,9 @@ export async function getDashboard() {
 
   const etablissements = etabs.map((e) => {
     const mine = docs.filter((d) => d.etablissementId === e.id);
-    const budgetAdditionnel = mine.some((d) => d.type === "BA");
-    const compteAdministratif = mine.some((d) => d.type === "CA");
+    const archives = (type: "BA" | "CA") => mine.filter((d) => d.type === type).length;
+    const budgetAdditionnel = archives("BA") >= SECTIONS_BA;
+    const compteAdministratif = archives("CA") >= SECTIONS_CA;
     const derniereMiseAJour = mine.reduce<Date | null>(
       (max, d) => (!max || d.updatedAt > max ? d.updatedAt : max),
       null,
