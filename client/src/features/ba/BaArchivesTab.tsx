@@ -162,7 +162,7 @@ export default function BaArchivesTab({ etab, refreshKey, onChanged }: Props) {
                 key={a.id}
                 aria-current={on}
                 style={{ animationDelay: `${i * 80}ms` }}
-                className={`animate-rise flex flex-wrap items-center gap-5 rounded-2xl border px-6 py-5 transition motion-reduce:animate-none ${on ? "border-brand bg-brand-50/70" : "border-brand/10 bg-brand-50/30"}`}
+                className={`bulge animate-rise flex flex-wrap items-center gap-5 rounded-2xl border px-6 py-5 motion-reduce:animate-none ${on ? "border-brand bg-brand-50/70" : "border-brand/10 bg-brand-50/30"}`}
               >
                 <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-brand-100 text-brand-700">
                   <FileText className="size-6" />
